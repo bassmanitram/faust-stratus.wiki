@@ -1,0 +1,49 @@
+The effect ... is a 5-band semi-parametric EQ for bass, inspired by the Eden World Traveller Plus WT-400 - i.e. the amp sitting next to me on my desk!
+
+Eden were very helpful in the their doc, describing the parameters of the EQ controls in enough detail to eliminate most guesswork:
+
+* A bass shelf control (low pass) with its knee at about 30hz, and a boost/cut range between -15db and +15db
+* Three pairs of knobs for three bands of parametric EQ: a frequency control between a minimum and maximum level, and a boost/cut range between -15db and +15db. The "Q" factor is a constant 1 octave 
+  * Lows - 30hz to 300 hz, centered at 165hz
+  * Mids - 200hz to 2Khz, centered at 1.1Khz
+  * His  - 1.2Khz to 12Khz, centered at 6.6Khz
+* A treble shelf control (hi pass) with its knee at about 2Khz, and a boost/cut range between -15db and +15db
+
+There is also an "Enhance" control - we aren't gonna try and model that here!
+
+## The DSP Code
+Without further ado, here is the code
+
+```
+declare stratusId "55631e3a-94f7-42f8-8204-f5c6c11c4a21";
+declare version "0.1.0";
+
+declare filename "semiparambasseq.dsp";
+declare name "semiparambasseq";
+
+import("stdfaust.lib");
+
+live_eq_slider(O,L,C,H)  = hslider("[%O]Freq",C,L,H,0.1) : si.smooth(0.997);
+live_level(O) = hslider("[%O]Gain", 0, -15, 15, 1);
+live_blend(O) = hslider("[%O]Blend", 0.5, 0, 1, 0.01);
+
+knob9_eq_slider(O,L,C,H) = hslider("[%O]Freq",5,0,10,0.1) : *((C-L)/5) : +(L) : si.smooth(0.997);
+knob9_live_level(O) = hslider("[%O]Gain", 5,0,10,0.1) : -(5) : *(3);
+knob9_live_blend(O) = hslider("[%O]Blend", 5,0,10,0.1)  : *(0.1);
+
+eq_slider(O,L,C,H) = knob9_eq_slider(O,L,C,H);
+level(O) = knob9_live_level(O);
+blend = knob9_live_blend(9);
+
+bass = hgroup("[10]Bass", fi.low_shelf(level(1), 30));
+lows = vgroup("[11]Low",fi.peak_eq_cq(level(3),eq_slider(2,30,165,300),1));
+mids = vgroup("[12]Mid",fi.peak_eq_cq(level(5),eq_slider(4,200,1100,2000),1));
+high = vgroup("[13]High",fi.peak_eq_cq(level(7),eq_slider(6,1200,6600,12000),1));
+treble = vgroup("[14]Treble", fi.high_shelf(level(8), 2000));
+
+param = _ : lows : mids : high : _;
+
+process = _ <: (bass : param : treble : *(blend)), *(1 - blend) :> _;
+```
+
+Firstly just paste that into [the online IDE](https://faustide.grame.fr/) and play away!
