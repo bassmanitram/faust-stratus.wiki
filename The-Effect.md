@@ -39,7 +39,7 @@ eq_slider(O,L,C,H) = knob9_eq_slider(O,L,C,H);
 level(O) = knob9_live_level(O);
 blend = knob9_live_blend(8);
 
-// The individual filters with correct Stratus ordering:
+// The individual filters with the following Stratus ordering:
 //
 //   0: LOW Freq     1: MID Freq        2: HI Freq
 //   3: LOW Level    4: MID Level       5: HI Level
