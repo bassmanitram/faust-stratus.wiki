@@ -4,6 +4,7 @@ In general:
 * You need to be using Linux, because the toolkit doesn't yet support other platforms.
 * You need to install Faust on your Linux system, as well as standard C++ build tools.
 * You need to install this toolkit on your Linux system (`install-local`)
+* And `sox`: you'll need - and will grow to LOVE `sox`! It's almost certainly in your Linux distro packages.
 
 You _could_ stop there - this will be an interesting exercise in Faust-building anyway - but the
 real point is to get you familiar with how to get your Faust stuff onto the Chaos Stratus pedal.
