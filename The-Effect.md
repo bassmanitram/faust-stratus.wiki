@@ -25,21 +25,21 @@ declare name "semiparambasseq";
 import("stdfaust.lib");
 
 // Slider (Knob) functions when this has its own UI
-live_eq_slider(O,L,C,H)  = hslider("[%O]Freq",C,L,H,0.1) : si.smooth(0.997);
-live_level(O) = hslider("[%O]Gain", 0, -15, 15, 1);
-live_blend(O) = hslider("[%O]Blend", 0.5, 0, 1, 0.01);
+live_eq_slider(O,L,C,H)  = hslider("[%O]Freq[style:knob][stratus:%O]",C,L,H,0.1) : si.smooth(0.997);
+live_level(O) = hslider("[%O]Gain[style:knob][stratus:%O]", 0, -15, 15, 1) : si.smooth(0.997);
+live_blend(O) = hslider("[%O]Blend[style:knob][stratus:%O]", 0.5, 0, 1, 0.01) : si.smooth(0.997);
 
 // Slider (Knob) functions while we use the 9KNOB test effect UI
-knob9_eq_slider(O,L,C,H) = hslider("[%O]Freq",5,0,10,0.1) : *((C-L)/5) : +(L) : si.smooth(0.997);
-knob9_level(O) = hslider("[%O]Gain", 5,0,10,0.1) : -(5) : *(3);
-knob9_blend(O) = hslider("[%O]Blend", 5,0,10,0.1)  : *(0.1);
+knob9_eq_slider(O,L,C,H) = hslider("[%O]Freq[style:knob][stratus:%O]",5,0,10,0.1) : *((C-L)/5) : +(L) : si.smooth(0.997);
+knob9_level(O) = hslider("[%O]Gain[style:knob][stratus:%O]", 5,0,10,0.1) : -(5) : *(3): si.smooth(0.997);
+knob9_blend(O) = hslider("[%O]Blend[style:knob][stratus:%O]", 5,0,10,0.1)  : *(0.1) : si.smooth(0.997);
 
 // Which of the above we actually want to use at the moment
 eq_slider(O,L,C,H) = knob9_eq_slider(O,L,C,H);
 level(O) = knob9_level(O);
 blend = knob9_blend(8);
 
-// The individual filters with the following Stratus ordering:
+// The individual filters with correct Stratus ordering:
 //
 //   0: LOW Freq     1: MID Freq        2: HI Freq
 //   3: LOW Level    4: MID Level       5: HI Level
@@ -47,14 +47,14 @@ blend = knob9_blend(8);
 //
 // (and some Faust UI orgaization)
 //
-lows =   vgroup("[11]Low",    fi.peak_eq_cq(level(3),eq_slider(0,30,165,300),1));
-mids =   vgroup("[12]Mid",    fi.peak_eq_cq(level(4),eq_slider(1,200,1100,2000),1));
-high =   vgroup("[13]High",   fi.peak_eq_cq(level(5),eq_slider(2,1200,6600,12000),1));
+lows =   hgroup("[11]Low",    fi.peak_eq_cq(level(3),eq_slider(0,30,165,300),1));
+mids =   hgroup("[12]Mid",    fi.peak_eq_cq(level(4),eq_slider(1,200,1100,2000),1));
+high =   hgroup("[13]High",   fi.peak_eq_cq(level(5),eq_slider(2,1200,6600,12000),1));
 bass =   hgroup("[10]Bass",   fi.lowshelf( 1, level(6), 30));
-treble = vgroup("[14]Treble", fi.highshelf(1, level(7), 2000));
+treble = hgroup("[14]Treble", fi.highshelf(1, level(7), 2000));
 
-// A bit of consolidation
-EQ = bass : lows : mids : high : treble;
+// A bit of consolidation (and more Faust UI organization)
+EQ = hgroup("Eden WT-400", bass : lows : mids : high : treble);
 
 // Finally, the process
 process = _ <: (EQ : *(blend)), *(1 - blend) :> _;
