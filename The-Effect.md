@@ -69,7 +69,7 @@ Instead this is a "how would I get a basic emulation of the Eden EQ ergonomics u
 
 We'll get the guts out of the way first:
 
-* The three semi-parametric EQs have a direct [simple library module delivered with Faust](https://faustlibraries.grame.fr/libs/filters/#fipeak_eq_cq)
+* The three semi-parametric EQs have a direct [simple library function delivered with Faust](https://faustlibraries.grame.fr/libs/filters/#fipeak_eq_cq)
 * As do the two shelf filters: [low](https://faustlibraries.grame.fr/libs/filters/#filow_shelf) and [high](https://faustlibraries.grame.fr/libs/filters/#fihigh_shelf)
 
 So, frankly, that's all I'm saying about those!
