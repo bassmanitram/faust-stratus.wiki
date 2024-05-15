@@ -15,35 +15,49 @@ There is also an "Enhance" control - we aren't gonna try and model that here!
 Without further ado, here is the code
 
 ```
+// Stratus declares
 declare stratusId "55631e3a-94f7-42f8-8204-f5c6c11c4a21";
 declare version "0.1.0";
-
 declare filename "semiparambasseq.dsp";
 declare name "semiparambasseq";
 
+// The ubiquitous import
 import("stdfaust.lib");
 
+// Slider (Knob) functions when this has its own UI
 live_eq_slider(O,L,C,H)  = hslider("[%O]Freq",C,L,H,0.1) : si.smooth(0.997);
 live_level(O) = hslider("[%O]Gain", 0, -15, 15, 1);
 live_blend(O) = hslider("[%O]Blend", 0.5, 0, 1, 0.01);
 
+// Slider (Knob) functions while we use the 9KNOB test effect UI
 knob9_eq_slider(O,L,C,H) = hslider("[%O]Freq",5,0,10,0.1) : *((C-L)/5) : +(L) : si.smooth(0.997);
 knob9_live_level(O) = hslider("[%O]Gain", 5,0,10,0.1) : -(5) : *(3);
 knob9_live_blend(O) = hslider("[%O]Blend", 5,0,10,0.1)  : *(0.1);
 
+// Which of the above we actually want to use at the moment
 eq_slider(O,L,C,H) = knob9_eq_slider(O,L,C,H);
 level(O) = knob9_live_level(O);
-blend = knob9_live_blend(9);
+blend = knob9_live_blend(8);
 
-bass = hgroup("[10]Bass", fi.low_shelf(level(1), 30));
-lows = vgroup("[11]Low",fi.peak_eq_cq(level(3),eq_slider(2,30,165,300),1));
-mids = vgroup("[12]Mid",fi.peak_eq_cq(level(5),eq_slider(4,200,1100,2000),1));
-high = vgroup("[13]High",fi.peak_eq_cq(level(7),eq_slider(6,1200,6600,12000),1));
-treble = vgroup("[14]Treble", fi.high_shelf(level(8), 2000));
+// The individual filters with correct Stratus ordering:
+//
+//   0: LOW Freq     1: MID Freq        2: HI Freq
+//   3: LOW Level    4: MID Level       5: HI Level
+//   6: Bass Shelf   7: Treble Shelf    8: Blend
+//
+// (and some Faust UI orgaization)
+//
+lows =   vgroup("[11]Low",    fi.peak_eq_cq(level(3),eq_slider(0,30,165,300),1));
+mids =   vgroup("[12]Mid",    fi.peak_eq_cq(level(4),eq_slider(1,200,1100,2000),1));
+high =   vgroup("[13]High",   fi.peak_eq_cq(level(5),eq_slider(2,1200,6600,12000),1));
+bass =   hgroup("[10]Bass",   fi.low_shelf( level(6), 30));
+treble = vgroup("[14]Treble", fi.high_shelf(level(7), 2000));
 
-param = _ : lows : mids : high : _;
+// A bit of consolidation
+EQ = bass : lows : mids : high : treble;
 
-process = _ <: (bass : param : treble : *(blend)), *(1 - blend) :> _;
+// Finally, the process
+process = _ <: (EQ : *(blend)), *(1 - blend) :> _;
 ```
 
 Firstly just paste that into [the online IDE](https://faustide.grame.fr/) and play away!
