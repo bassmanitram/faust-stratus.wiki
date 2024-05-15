@@ -31,13 +31,13 @@ live_blend(O) = hslider("[%O]Blend", 0.5, 0, 1, 0.01);
 
 // Slider (Knob) functions while we use the 9KNOB test effect UI
 knob9_eq_slider(O,L,C,H) = hslider("[%O]Freq",5,0,10,0.1) : *((C-L)/5) : +(L) : si.smooth(0.997);
-knob9_live_level(O) = hslider("[%O]Gain", 5,0,10,0.1) : -(5) : *(3);
-knob9_live_blend(O) = hslider("[%O]Blend", 5,0,10,0.1)  : *(0.1);
+knob9_level(O) = hslider("[%O]Gain", 5,0,10,0.1) : -(5) : *(3);
+knob9_blend(O) = hslider("[%O]Blend", 5,0,10,0.1)  : *(0.1);
 
 // Which of the above we actually want to use at the moment
 eq_slider(O,L,C,H) = knob9_eq_slider(O,L,C,H);
-level(O) = knob9_live_level(O);
-blend = knob9_live_blend(8);
+level(O) = knob9_level(O);
+blend = knob9_blend(8);
 
 // The individual filters with the following Stratus ordering:
 //
@@ -50,8 +50,8 @@ blend = knob9_live_blend(8);
 lows =   vgroup("[11]Low",    fi.peak_eq_cq(level(3),eq_slider(0,30,165,300),1));
 mids =   vgroup("[12]Mid",    fi.peak_eq_cq(level(4),eq_slider(1,200,1100,2000),1));
 high =   vgroup("[13]High",   fi.peak_eq_cq(level(5),eq_slider(2,1200,6600,12000),1));
-bass =   hgroup("[10]Bass",   fi.low_shelf( level(6), 30));
-treble = vgroup("[14]Treble", fi.high_shelf(level(7), 2000));
+bass =   hgroup("[10]Bass",   fi.lowshelf( 1, level(6), 30));
+treble = vgroup("[14]Treble", fi.highshelf(1, level(7), 2000));
 
 // A bit of consolidation
 EQ = bass : lows : mids : high : treble;
