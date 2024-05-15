@@ -61,3 +61,27 @@ process = _ <: (EQ : *(blend)), *(1 - blend) :> _;
 ```
 
 Firstly just paste that into [the online IDE](https://faustide.grame.fr/) and play away!
+
+## Explanation
+So first off a disclaimer - this is likely NOT the ideal implementation of the Eden EQ. That would take a lot of proper modelling and is frankly WAY outside of my current skill set.
+
+Instead this is a "how would I get a basic emulation of the Eden EQ ergonomics using Faust and Stratus" - which turned out to be pretty straightforward!
+
+We'll get the guts out of the way first:
+
+* The three semi-parametric EQs have a direct [simple library module delivered with Faust](https://faustlibraries.grame.fr/libs/filters/#fipeak_eq_cq)
+* As do the two shelf filters: [low](https://faustlibraries.grame.fr/libs/filters/#filow_shelf) and [high](https://faustlibraries.grame.fr/libs/filters/#fihigh_shelf)
+
+So, frankly, that's all I'm saying about those!
+
+The REST of the code is structured as-is for the following features:
+
+* Sliders in order to provide user controls for shelf filter levels and PEQ center frequencies and levels
+* Functions to create those rather than having to repeat large blocks of code (DRY!)
+* Two _sets_ of those functions - one for when we go live, the other catering for the 9Knob constraints
+* A way to easily choose which set to use
+* Metadata to make sure that we link the Faust code with the Stratus UI correctly
+* Some pretty-fying of the Faust IDE UI to make it look nice, and be easy to interact with while testing in the IDE
+* And, finally, wiring together the various parts to produce the DSP pipeline that implements the EQ
+
+We'll cover each of those in the following sections.
