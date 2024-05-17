@@ -185,3 +185,5 @@ The upshot of which is, when switching from 9-Knob to live, we have to refactor 
 Instead, let's take advantage of Faust again - let's have TWO sets of functions for each input variant: PEQ, Level, and Blend - one that exploits native Faust control parameterization, and one that scales the 9-Knob static configuration - and we'll just change which set we use based upon which configuration we are testing. Faust will completely eliminate the unused functions from our generated C++ code!
 
 So those three lines allow our _real_ work that is below those lines to remain as-is, because they simply assign an actual implementation to the functions we call in the "real work" code.
+
+As presented in the source code, we are using the 9-Knob variants.
