@@ -121,3 +121,14 @@ process = _ <: (EQ : *(blend)), *(1 - blend) :> _;
 * `I` - and that's your output signal
 
 So the process is actually a pretty clear statement of what we want to do: apply some EQ to the signal and blend it with the original clean signal.
+
+### The `EQ`
+Going one (functional) line up, we are defining what that `EQ` step in the `process` actually does!
+
+```
+EQ = hgroup("Eden WT-400", bass : lows : mids : high : treble);
+```
+
+So, first off, the `hgroup` function call has _no effect whatsoever on how the algorithm works!_ _And_ it has no effect whatsoever on how the eventual Stratus effect _appears_ in the app. _But_ it makes for a nice sensible control organization in the Faust IDE while we are developing it! The same goes for the label used as the first argument to the `hgroup` function.
+
+The second argument is the functional bit - and you will see that it is a Faust pipeline that provides ... surprise surprise ... different EQ adjustments to the signal (the signal being implied by the context in which the `EQ` variable is used - i.e. the first of our split signals in the `process`). The signal passes from one stage to the next in a nice straight line! It _may_ be that this is a bit simplistic but, as I said, I'm no audio engineer, and, any way, we're 'just' looking at a demo effect here.
