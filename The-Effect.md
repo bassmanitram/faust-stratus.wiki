@@ -166,3 +166,22 @@ So, the knee frequency on the Eden is fixed for these filters (and, anyway, we'r
 Spoiler - it's the index number of the Stratus knob that will provide the input for that particular parameter. 
 
 The comments _just_ above the EQ stage definitions show what those button assignments are - so, even _live_ this thing is gonna have 9 knobs!
+
+### A bit of function indirection
+The next 3 functional lines provide a useful simplicity for an issue that you _are_ going to come across while developing - the 9-Knob development effect has a fixed set of parameters on each knob - as I mentioned before: 0 to 10 in 0.1 increments. On the other hand, your 'live' effect is likely to parameterize each knob specifically for its purpose.
+
+This effect is a perfect demonstration of that: take the ubiquitous `level` control - live it should be -15 to 15 in 1 DB increments. So, to make that work when _using_ the 9 Knob, I have to scale the `level` by subtracting 5 from it, and then multiplying by 3. It's probably not worth adjusting the step value - it ends up as 0.3 instead on 1 here, but we can live with that.
+
+Similarly the frequency ranges of the PEQ banks need to be adjusted when using the 9-Knob tester. The following formula gives the mathematical relationship between the values used by Eden (though is probably too pure for a real model):
+
+```
+Frequency = LowFrequency + (KnobValue / 5) * (CenterFrequency-LowFrequency)
+```
+
+Now, the ACTUAL behaviour of Faust sliders incorporates the scaling based upon the values you give it - and here I make a HUGE assumption... that Stratus knobs behave that way too. So, when live, we don't need that scaling - its incorporated into the individual parameterization of the knobs.
+
+The upshot of which is, when switching from 9-Knob to live, we have to refactor our code!!! NO THANK YOU!!!
+
+Instead, let's take advantage of Faust again - let's have TWO sets of functions for each input variant: PEQ, Level, and Blend - one that exploits native Faust control parameterization, and one that scales the 9-Knob static configuration - and we'll just change which set we use based upon which configuration we are testing. Faust will completely eliminate the unused functions from our generated C++ code!
+
+So those three lines allow our _real_ work that is below those lines to remain as-is, because they simply assign an actual implementation to the functions we call in the "real work" code.
