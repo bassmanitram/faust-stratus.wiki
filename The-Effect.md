@@ -85,3 +85,39 @@ The REST of the code is structured as-is for the following features:
 * And, finally, wiring together the various parts to produce the DSP pipeline that implements the EQ
 
 We'll cover each of those in the following sections.
+
+### The `declares` at the top
+We'll start easy - it's fairly obvious what those are, but you should have at least:
+
+* `stratusId` - the UUID that your UI references - for the 9-KNOB, use `55631e3a-94f7-42f8-8204-f5c6c11c4a21`. When you create your own UI on the (not yet available) Chaos Developers admin page, you'll be assigned the UUID that you should use.
+* `version` - this should match the version of your UI, except for the 9-Knob which doesn't need one
+* `name` - if you create a file in the Faust IDE and rename it to something sensible, then Faust will assign a value to this.
+
+You can add other declarations - but they will be totally ignored by the toolkit.
+
+### The `import` statement
+Just about EVERYTHING needs to import `stdfaust.lib`. If you need other stuff, you can import here as well. See the Faust doc for all the available libraries.
+
+### The `process` at the bottom
+It will now behoove us to work from the bottom up, since that allows us to incrementally drill down into the code!
+
+_Literally_ everything needs a `process`.
+
+This one should be pretty self explanatory, but allow me to explain.
+
+```
+//        A B C D      E      c F     G     f H I
+process = _ <: (EQ : *(blend)), *(1 - blend) :> _;
+```
+
+* `A` - that's the input signal!
+* `B` - and `that` splits it in two (each with the same "strength" as the original) and passes those two onto the next stage
+* Everything from `C` to `c` is applied to one of those signals
+  * `D` - runs the signal through something called `EQ` (more later - but I'm betting you have guessed what that might do)
+  * `E` - multiplies the resulting "eq'd" signal by the `blend` factor (spoiler, the `blend` factor has a value between 0 and 1)
+* Everything between `F` and `f` is applied to the other signal
+  * `G` - multiplies the signal by `1` _minus_ `blend` 
+* `H` - takes the two resultant signals, each scaled by reverse amounts of `blend`, and adds them together into one signal (the ultimate effect being that the sum of the `blend` actions is 1, but with configurable amounts of each signal making up that 1 - hence the name `blend`)
+* `I` - and that's your output signal
+
+So the process is actually a pretty clear statement of what we want to do: apply some EQ to the signal and blend it with the original clean signal.
