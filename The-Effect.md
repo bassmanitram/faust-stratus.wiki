@@ -131,4 +131,38 @@ EQ = hgroup("Eden WT-400", bass : lows : mids : high : treble);
 
 So, first off, the `hgroup` function call has _no effect whatsoever on how the algorithm works!_ _And_ it has no effect whatsoever on how the eventual Stratus effect _appears_ in the app. _But_ it makes for a nice sensible control organization in the Faust IDE while we are developing it! The same goes for the label used as the first argument to the `hgroup` function.
 
-The second argument is the functional bit - and you will see that it is a Faust pipeline that provides ... surprise surprise ... different EQ adjustments to the signal (the signal being implied by the context in which the `EQ` variable is used - i.e. the first of our split signals in the `process`). The signal passes from one stage to the next in a nice straight line! It _may_ be that this is a bit simplistic but, as I said, I'm no audio engineer, and, any way, we're 'just' looking at a demo effect here.
+The second argument is the functional bit - and you will see that it is a Faust pipeline that sequentially applies ... surprise surprise ... different EQ adjustments to the signal (the signal being implied by the context in which the `EQ` variable is used - i.e. the first of our split signals in the `process`). The signal passes from one stage to the next in a nice straight line! It _may_ be that this is a bit simplistic but, as I said, I'm no audio engineer, and, anyway, we're 'just' looking at a demo effect here.
+
+### The parts of the `EQ`
+And again, quelle bonne surprise, a few lines up sees those `EQ` stages individually defined - but now it gets interesting!
+
+Again, you can pretty much ignore the surrounding `hgroup` function calls, although note that starting a label with the construct `[n]` will allow you to make sure that your groups appear in n-order in the Faust UI.
+
+Now, each EQ stage uses a function of the `fi` Faust library as its implementation - I already linked to the doc of these functions above.
+
+The `peak_eq_cq` function takes three arguments (well, four actually - the implied fourth here is the signal):
+
+* The boost/cut level,
+* The center frequency
+* The Q factor in octaves
+
+Referring back to the Eden documentation, the boost/cut level ranges between -15 and 15 DB, and the frequency range is different for each PEQ bank, while the Q factor is a constant 1 octave.
+
+And so you see the arguments to these `peak_eq_cq` function calls are:
+
+* The result of a call to a `level` function (which is passed only _one_ constant integer - and unique in each use! - _odd_, no?)
+* The result of a call to a `eq_slider` function - the first integer argument is as "odd" as in the previous point, but the other three should look familiar from the Eden doc - low, center, and high frequency values for each PEQ bank
+* A constant Q factor of 1
+
+Similarly the `shelf` functions take three (four!) arguments:
+
+* The 'order' or number of 'poles' for the filter - oh crumbs I dunno! Suffice to say that this _crudely approximates_ to how steep the slope from the 'knee' frequency is, with 1 being the steepest, and that's what we want (or we hear no difference, frankly!)
+* The level, as with the PEQ controls: -15 to 15 DBs
+* the knee frequency
+
+So, the knee frequency on the Eden is fixed for these filters (and, anyway, we're running out of Stratus knobs here!) and the "order" is constant as far as I can tell, so the only varying value is the level. Therefore we call that `level` function again with that weird unique constant integer as its sole argument...
+
+#### That odd/weird integer
+Spoiler - it's the index number of the Stratus knob that will provide the input for that particular parameter. 
+
+The comments _just_ above the EQ stage definitions show what those button assignments are - so, even _live_ this thing is gonna have 9 knobs!
