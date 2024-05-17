@@ -111,7 +111,7 @@ process = _ <: (EQ : *(blend)), *(1 - blend) :> _;
 ```
 
 * `A` - that's the input signal!
-* `B` - and `that` splits it in two (each with the same "strength" as the original) and passes those two onto the next stage
+* `B` - and _that_ splits it in two (each with the same "strength" as the original) and passes those two onto the next stage
 * Everything from `C` to `c` is applied to one of those signals
   * `D` - runs the signal through something called `EQ` (more later - but I'm betting you have guessed what that might do)
   * `E` - multiplies the resulting "eq'd" signal by the `blend` factor (spoiler, the `blend` factor has a value between 0 and 1)
