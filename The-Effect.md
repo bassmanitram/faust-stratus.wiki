@@ -4,12 +4,12 @@ Eden were very helpful in the their doc, describing the parameters of the EQ con
 
 * A bass shelf control (low shelf) with its knee at about 30hz, and a boost/cut range between -15db and +15db
 * Three pairs of knobs for three bands of parametric EQ: a frequency control between a minimum and maximum level, and a boost/cut range between -15db and +15db. The "Q" factor is a constant 1 octave 
-  * Lows - 30hz to 300 hz, centered at 165hz
-  * Mids - 200hz to 2Khz, centered at 1.1Khz
-  * His  - 1.2Khz to 12Khz, centered at 6.6Khz
+  * Lows  - 30hz to 300 hz, centered at 165hz
+  * Mids  - 200hz to 2Khz, centered at 1.1Khz
+  * Highs - 1.2Khz to 12Khz, centered at 6.6Khz
 * A treble shelf control (hi shelf) with its knee at about 2Khz, and a boost/cut range between -15db and +15db
 
-There is also an "Enhance" control - we aren't gonna try and model that here!
+There is also an "Enhance" control - we aren't gonna try and model that here, but we _will_ add a "Blend" control to allow us to mix the incoming clean signal into the EQ'd output.
 
 ## The DSP Code
 Without further ado, here is the code
