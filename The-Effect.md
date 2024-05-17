@@ -170,7 +170,7 @@ The comments _just_ above the EQ stage definitions show what those button assign
 ### A bit of function indirection
 The next 3 functional lines provide a useful simplicity for an issue that you _are_ going to come across while developing - the 9-Knob development effect has a fixed set of parameters on each knob - as I mentioned before: 0 to 10 in 0.1 increments. On the other hand, your 'live' effect is likely to parameterize each knob specifically for its purpose.
 
-This effect is a perfect demonstration of that: take the ubiquitous `level` control - live it should be -15 to 15 in 1 DB increments. So, to make that work when _using_ the 9 Knob, I have to scale the `level` by subtracting 5 from it, and then multiplying by 3. It's probably not worth adjusting the step value - it ends up as 0.3 instead on 1 here, but we can live with that.
+This effect is a perfect demonstration of that: take the ubiquitous `level` control - live it should be -15 to 15 in 1 DB increments. So, to make that work when using the 9-Knob, I have to scale the `level` by subtracting 5 from it, and then multiplying by 3. It's probably not worth adjusting the step value - it ends up as 0.3 instead of 1 here, but we can live with that.
 
 Similarly the frequency ranges of the PEQ banks need to be adjusted when using the 9-Knob tester. The following formula gives the mathematical relationship between the values used by Eden (though is probably too pure for a real model):
 
