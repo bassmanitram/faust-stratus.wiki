@@ -180,10 +180,10 @@ Frequency = LowFrequency + (KnobValue / 5) * (CenterFrequency-LowFrequency)
 
 Now, the ACTUAL behaviour of Faust sliders incorporates the scaling based upon the values you give it - and here I make a HUGE assumption... that Stratus knobs behave that way too. So, when live, we don't need that scaling - its incorporated into the individual parameterization of the knobs.
 
-The upshot of which is, when switching from 9-Knob to live, we have to refactor our code!!! NO THANK YOU!!!
+The upshot of which is, when switching from 9-Knob to live, we have to refactor our code??? NO THANK YOU!!!
 
 Instead, let's take advantage of Faust again - let's have TWO sets of functions for each input variant: PEQ, Level, and Blend - one that exploits native Faust control parameterization, and one that scales the 9-Knob static configuration - and we'll just change which set we use based upon which configuration we are testing. Faust will completely eliminate the unused functions from our generated C++ code!
 
-So those three lines allow our _real_ work that is below those lines to remain as-is, because they simply assign an actual implementation to the functions we call in the "real work" code.
+So those three lines allow our _real_ work, that is below those lines, to remain as-is, because they simply assign an actual implementation to the functions we call in the "real work" code.
 
-As presented in the source code, we are using the 9-Knob variants.
+As presented here in the source code, we are currently using the 9-Knob variants.
