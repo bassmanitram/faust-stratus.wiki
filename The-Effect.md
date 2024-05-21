@@ -187,3 +187,11 @@ Instead, let's take advantage of Faust again - let's have TWO sets of functions 
 So those three lines allow our _real_ work, that is below those lines, to remain as-is, because they simply assign an actual implementation to the functions we call in the "real work" code.
 
 As presented here in the source code, we are currently using the 9-Knob variants.
+
+### The Stratus controls
+
+So, as noted in the previous section, we have TWO sets of Stratus controls - one for the eventual live effect, and one for testing it with the 9-Knob test effect - and the way the code is configured at the moment, its the 9-Kob versions that are being used.
+
+We also noted that these controls boil down to three 3 fairly straightforward Faust functions - but the way these are written are crucial to getting the controls of the Stratus app (or midi mappings) hooked up to the correct inputs of the Faust effect algorithm.
+
+_TO BE COMPLETED_
