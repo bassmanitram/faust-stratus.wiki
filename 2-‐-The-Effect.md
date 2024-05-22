@@ -3,7 +3,7 @@ The effect ... is a 5-band semi-parametric EQ for bass, inspired by the Eden Wor
 Eden were very helpful in the their doc, describing the parameters of the EQ controls in enough detail to eliminate most guesswork:
 
 * A bass shelf control (low shelf) with its knee at about 30hz, and a boost/cut range between -15db and +15db
-* Three pairs of knobs for three bands of parametric EQ: a frequency control between a minimum and maximum level, and a boost/cut range between -15db and +15db. The "Q" factor is a constant 1 octave 
+* Three pairs of knobs for three bands of parametric EQ: a frequency control between a minimum and maximum level, and a boost/cut range between -15db and +15db. The "Q" factor is a constant 1. 
   * Lows  - 30hz to 300 hz, centered at 165hz
   * Mids  - 200hz to 2Khz, centered at 1.1Khz
   * Highs - 1.2Khz to 12Khz, centered at 6.6Khz
