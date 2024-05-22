@@ -13,7 +13,7 @@ To do THAT you will need:
 
 * A Chaos Stratus pedal - they aren't cheap, but they are SO worth it!
 * Access to the Chaos Stratus Development portal, which will get you the password you need to get into the Stratus (spoiler - it's Linux!)
-* Now take your life and guarantee into your hands and install the toolkit on the Stratus (`install-sdk`). 
+* Now take your life and guarantee into your hands and install the toolkit on the Stratus (`install-stratus`). 
   
   _Don't wanna?_ That's OK! If you _really_ read the README you'll see that there is a manual way to get stuff onto the Stratus - I'll cover that here too - so you don't actually _need_ to install the toolkit.
 
