@@ -3,7 +3,7 @@ The effect ... is a 5-band semi-parametric EQ for bass, inspired by the Eden Wor
 Eden were very helpful in the their doc, describing the parameters of the EQ controls in enough detail to eliminate most guesswork:
 
 * A bass shelf control (low shelf) with its knee at about 30hz, and a boost/cut range between -15db and +15db
-* Three pairs of knobs for three bands of parametric EQ: a frequency control between a minimum and maximum level, and a boost/cut range between -15db and +15db. The "Q" factor is a constant 1. 
+* Three pairs of knobs for three bands of parametric EQ: a frequency control between a minimum and maximum level, and a boost/cut range between -15db and +15db. The Eden doc says that the "Q" factor is a constant 1, _and_ that this represents a one octave bandwidth. However [this very useful reference](https://www.ranecommercial.com/legacy/note170.html) begs to differ. What to do then? Well, given the varying definitions of what "Q" is, I've gone for the "one octave" statement and used the resulting "Q" factor derived on that reference page - 1.414
   * Lows  - 30hz to 300 hz, centered at 165hz
   * Mids  - 200hz to 2Khz, centered at 1.1Khz
   * Highs - 1.2Khz to 12Khz, centered at 6.6Khz
@@ -47,9 +47,9 @@ blend = knob9_blend(8);
 //
 // (and some Faust UI orgaization)
 //
-lows =   hgroup("[11]Low",    fi.peak_eq_cq(level(3),eq_slider(0,30,165,300),1));
-mids =   hgroup("[12]Mid",    fi.peak_eq_cq(level(4),eq_slider(1,200,1100,2000),1));
-high =   hgroup("[13]High",   fi.peak_eq_cq(level(5),eq_slider(2,1200,6600,12000),1));
+lows =   hgroup("[11]Low",    fi.peak_eq_cq(level(3),eq_slider(0,30,165,300),1.414));
+mids =   hgroup("[12]Mid",    fi.peak_eq_cq(level(4),eq_slider(1,200,1100,2000),1.414));
+high =   hgroup("[13]High",   fi.peak_eq_cq(level(5),eq_slider(2,1200,6600,12000),1.414));
 bass =   hgroup("[10]Bass",   fi.lowshelf( 1, level(6), 30));
 treble = hgroup("[14]Treble", fi.highshelf(1, level(7), 2000));
 
@@ -144,15 +144,15 @@ The `peak_eq_cq` function takes three arguments (well, four actually - the impli
 
 * The boost/cut level,
 * The center frequency
-* The Q factor in octaves
+* The Q factor
 
-Referring back to the Eden documentation, the boost/cut level ranges between -15 and 15 DB, and the frequency range is different for each PEQ bank, while the Q factor is a constant 1 octave.
+Referring back to the Eden documentation, the boost/cut level ranges between -15 and 15 DB, and the frequency range is different for each PEQ bank, while the Q factor is that derived from our useful reference page.
 
 And so you see the arguments to these `peak_eq_cq` function calls are:
 
 * The result of a call to a `level` function (which is passed only _one_ constant integer - and unique in each use! - _odd_, no?)
 * The result of a call to a `eq_slider` function - the first integer argument is as "odd" as in the previous point, but the other three should look familiar from the Eden doc - low, center, and high frequency values for each PEQ bank
-* A constant Q factor of 1
+* A constant Q factor of 1.414
 
 Similarly the `shelf` functions take three (four!) arguments:
 
