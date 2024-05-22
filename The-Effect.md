@@ -25,14 +25,14 @@ declare name "semiparambasseq";
 import("stdfaust.lib");
 
 // Slider (Knob) functions when this has its own UI
-live_eq_slider(O,L,C,H)  = hslider("[%O]Freq[style:knob][stratus:%O]",C,L,H,0.1) : si.smooth(0.997);
-live_level(O) = hslider("[%O]Gain[style:knob][stratus:%O]", 0, -15, 15, 1) : si.smooth(0.997);
-live_blend(O) = hslider("[%O]Blend[style:knob][stratus:%O]", 0.5, 0, 1, 0.01) : si.smooth(0.997);
+live_eq_slider(O,L,C,H)  = hslider("[%O]Freq[style:knob][stratus:%O]",C,L,H,0.1);
+live_level(O) = hslider("[%O]Gain[style:knob][stratus:%O]", 0, -15, 15, 1);
+live_blend(O) = hslider("[%O]Blend[style:knob][stratus:%O]", 0.5, 0, 1, 0.01);
 
 // Slider (Knob) functions while we use the 9KNOB test effect UI
-knob9_eq_slider(O,L,C,H) = hslider("[%O]Freq[style:knob][stratus:%O]",5,0,10,0.1) : *((C-L)/5) : +(L) : si.smooth(0.997);
-knob9_level(O) = hslider("[%O]Gain[style:knob][stratus:%O]", 5,0,10,0.1) : -(5) : *(3): si.smooth(0.997);
-knob9_blend(O) = hslider("[%O]Blend[style:knob][stratus:%O]", 5,0,10,0.1)  : *(0.1) : si.smooth(0.997);
+knob9_eq_slider(O,L,C,H) = hslider("[%O]Freq[style:knob][stratus:%O]",5,0,10,0.1) : *((C-L)/5) : +(L);
+knob9_level(O) = hslider("[%O]Gain[style:knob][stratus:%O]", 5,0,10,0.1) : -(5) : *(3);
+knob9_blend(O) = hslider("[%O]Blend[style:knob][stratus:%O]", 5,0,10,0.1)  : *(0.1);
 
 // Which of the above we actually want to use at the moment
 eq_slider(O,L,C,H) = knob9_eq_slider(O,L,C,H);
@@ -190,8 +190,29 @@ As presented here in the source code, we are currently using the 9-Knob variants
 
 ### The Stratus controls
 
-So, as noted in the previous section, we have TWO sets of Stratus controls - one for the eventual live effect, and one for testing it with the 9-Knob test effect - and the way the code is configured at the moment, its the 9-Kob versions that are being used.
+So, as noted in the previous section, we have TWO sets of Stratus controls - one for the eventual live effect, and one for testing it with the 9-Knob test UI - and the way the code is configured at the moment, it's the 9-Knob versions that are being used.
 
-We also noted that these controls boil down to three 3 fairly straightforward Faust functions - but the way these are written are crucial to getting the controls of the Stratus app (or midi mappings) hooked up to the correct inputs of the Faust effect algorithm.
+We also noted that these controls boil down to three 3 fairly straightforward Faust functions - but the way these are written are crucial to getting the controls of the Stratus UI (or midi mappings) hooked up to the correct inputs of the Faust effect algorithm.
 
-_TO BE COMPLETED_
+Just to be contrary, we'll look at the _live_ functions - because they are sightly simpler:
+
+```
+live_eq_slider(O,L,C,H)  = hslider("[%O]Freq[style:knob][stratus:%O]",  C,   L,  H, 0.1);
+live_level(O) =            hslider("[%O]Gain[style:knob][stratus:%O]",  0, -15, 15, 1);
+live_blend(O) =            hslider("[%O]Blend[style:knob][stratus:%O]", 0.5, 0,  1, 0.01);
+```
+
+* `live_eq_slider` is used to provide the center EQ inputs to the PEQ banks. The `O` parameter is the Stratus UI effect knob index number,
+  while the other three provide the center, high, and low frequencies for the control. All such controls have a step of 0.1hz.
+
+  The key to linking up the control to a Stratus UI button is the label. All parts of the label that are within square brackets are label
+  metadata that the Faust compiler will parse and make available to the CPP code. The `[%O]` and `[style:knob]` metadata items are purely
+  for the looks of the Faust IDE UI - as is the label itself.
+  
+  The `[stratus:%O]` item, however, creates the link between the Stratus UI and the effect input, the `%O` syntax telling the Faust compiler
+  to use the `O` parameter as the value of the `stratus` metadata item.
+
+And that's really it - the other two functions follow the same pattern. The `knob9` versions are exactly the same but with the value scaling that I previously described. For details of the `hslider` arguments and the other UI controls that the Stratus supports, take a look at the [Faust documentation](https://faustdoc.grame.fr/manual/syntax/#user-interface-primitives-and-configuration). 
+
+## Summation
+So, there you have it - a Faust DSP file that is ready to compile and use as a Stratus effect. Onto that compilation, then!
